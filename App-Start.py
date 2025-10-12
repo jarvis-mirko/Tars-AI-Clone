@@ -1,36 +1,15 @@
-import os
-import subprocess
-import time
+import os, sys, subprocess, pathlib
 
-def stop_tars_ai():
-    # Ensure DISPLAY is set for GUI applications
-    display = os.getenv("DISPLAY", ":0")
-    
-    command = (
-        f"killall xterm"
-    )
-    
-    subprocess.Popen(command, shell=True)
+ROOT = pathlib.Path(__file__).resolve().parent
 
-def run_tars_ai():
-    # Ensure DISPLAY is set for GUI applications
-    display = os.getenv("DISPLAY", ":0")
+def has_x():
+    return "DISPLAY" in os.environ and os.path.exists("/tmp/.X11-unix/X0")
 
-    # Set environment variable to suppress libcamera logs
-    os.environ["LIBCAMERA_LOG_LEVELS"] = "3"
-    os.environ["PYGAME_HIDE_SUPPORT_PROMPT"] = "1"  # Suppress the message
+if has_x():
+    subprocess.run(["pkill","-x","xterm"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    # xterm optional starten – nur wenn du es wirklich brauchst:
+    # subprocess.Popen(["xterm","-hold","-e", f"{sys.executable}", str(ROOT/"src/app.py")], cwd=str(ROOT))
+else:
+    # headless fallback
+    subprocess.run([sys.executable, str(ROOT/"src/app.py")], cwd=str(ROOT))
 
-    command = (
-        f"DISPLAY={display} xterm -fa 'Monospace' -fs 10 -fullscreen -hold -e \""
-        "cd src && "  # Navigate into src first
-        "source .venv/bin/activate && "  # Activate virtual environment inside src/
-        "python app.py"  # Run the application
-        "\""
-    )
-
-    subprocess.Popen(command, shell=True, executable="/bin/bash")
-
-if __name__ == "__main__":
-    stop_tars_ai()
-    time.sleep(0.1)
-    run_tars_ai()
