@@ -90,3 +90,6 @@ rm -rf "$TMP_ROOT"
 
 echo "Verschlüsseltes Voll-Backup geschrieben: $GPG_PATH"
 echo "Fertig."
+
+# fix ownership for committed snapshots
+sudo chown -R "$USER:$USER" "$SNAP_DIR" 2>/dev/null || true
