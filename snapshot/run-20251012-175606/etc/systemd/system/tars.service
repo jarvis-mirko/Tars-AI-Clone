@@ -1,0 +1,15 @@
+[Unit]
+Description=TARS Demo
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=admin
+WorkingDirectory=/home/admin/TARS-AI
+EnvironmentFile=/home/admin/TARS-AI/.env
+ExecStart=/home/admin/TARS-AI/.venv/bin/python i2samp.py
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
